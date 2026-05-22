@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Master Grammar App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      padding: 16px;
+      padding-bottom: 220px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .header {
+      background-color: #0F172A;
+      color: white;
+      padding: 24px 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+    .header p {
+      color: #E2E8F0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .section-card {
+      background: white;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: #0F172A;
+      border-bottom: 2px solid #F1F5F9;
+      padding-bottom: 6px;
+    }
+    .exercise-item {
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed #E2E8F0;
+    }
+    .exercise-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .label-hint {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #64748B;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .scrambled-words {
+      font-style: italic;
+      color: #334155;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      background: #F8FAFC;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px dashed #CBD5E1;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .blank-input {
+      width: 130px !important;
+      display: inline-block;
+      text-align: center;
+      padding: 6px !important;
+      margin: 0 4px;
+    }
+    .state-correct {
+      background-color: #DCFCE7 !important;
+      border-color: #22C55E !important;
+      color: #14532D !important;
+    }
+    .state-wrong {
+      background-color: #FFE4E6 !important;
+      border-color: #F43F5E !important;
+      color: #881337 !important;
+    }
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #E2E8F0;
+      padding: 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+      z-index: 999;
+    }
+    .footer-content {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      flex: 1;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-check { background: #0F172A; color: white; }
+    .btn-key { background: #E2E8F0; color: #334155; }
+    .score-display {
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.15rem;
+      color: #7C3AED;
+      display: none;
+    }
+    .password-box {
+      display: none;
+      gap: 8px;
+    }
+    .password-box input {
+      flex: 2;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+    }
+    .password-box button {
+      flex: 1;
+      background: #7C3AED;
+      color: white;
+      padding: 10px;
+    }
+    .answer-key-panel {
+      display: none;
+      background: #0F172A;
+      color: white;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 6px;
+      font-size: 0.85rem;
+      max-height: 180px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+    .error-msg {
+      text-align: center;
+      padding: 40px 20px;
+      color: #F43F5E;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="app-viewport"></div>
+
+  <footer class="sticky-footer">
+    <div class="footer-content">
+      <div class="password-box" id="pass-box">
+        <input type="password" id="pass-field" placeholder="Enter secure key...">
+        <button type="button" id="btn-unlock">Unlock</button>
+      </div>
+      <div class="score-display" id="score-text">0% Score</div>
+      <div class="btn-row">
+        <button type="button" class="btn-check" id="btn-check-all">Check Answers</button>
+        <button type="button" class="btn-key" id="btn-toggle-key">Answer Key</button>
+      </div>
+      <div class="answer-key-panel" id="key-panel"></div>
+    </div>
+  </footer>
+
+  <script src="lessons.js"></script>
+  <script>
+    (function() {
+      function getQueryParam(param) {
+        var query = window.location.search.substring(1);
+        var vars = query.split("&");
+        for (var i = 0; i < vars.length; i++) {
+          var pair = vars[i].split("=");
+          if (pair[0] === param) { return pair[1]; }
+        }
+        return "1";
+      }
+
+      var currentLessonId = getQueryParam("id");
+      var lesson = window.GrammarDatabase ? window.GrammarDatabase[currentLessonId] : null;
+      var view = document.getElementById('app-viewport');
+
+      if (!lesson) {
+        view.innerHTML = "<div class='error-msg'>System Error: Lesson ID matching error.</div>";
+        return;
+      }
+
+      var html = "<div class='header'><h1>" + lesson.title + "</h1><p>By " + lesson.author + "</p></div>";
+
+      html += "<div class='section-card'><h2>Task 1: Fill in the Blanks</h2>";
+      for (var i = 0; i < lesson.task1.length; i++) {
+        var t1 = lesson.task1[i];
+        var sentenceMarkup = t1.text.replace("[blank]", "<input type='text' class='t1-input blank-input' data-ans='" + t1.ans + "' autocorrect='off' autocapitalize='none' spellcheck='false'>");
+        html += "<div class='exercise-item'><span class='label-hint'>Sentence " + t1.id + "</span>" + sentenceMarkup + "</div>";
+      }
+      html += "</div>";
+
+      html += "<div class='section-card'><h2>Task 2: Unscramble Sentences</h2>";
+      for (var j = 0; j < lesson.task2.length; j++) {
+        var t2 = lesson.task2[j];
+        html += "<div class='exercise-item'>" +
+                  "<span class='label-hint'>Sentence " + t2.id + "</span>" +
+                  "<div class='scrambled-words'>" + t2.hint + "</div>" +
+                  "<input type='text' class='t2-input' placeholder='Type sentence here...' data-ans='" + t2.ans + "' autocorrect='off' autocapitalize='none' spellcheck='false'>" +
+                "</div>";
+      }
+      html += "</div>";
+
+      html += "<div class='section-card'><h2>Task 3: Correct the Mistakes</h2>";
+      for (var k = 0; k < lesson.task3.length; k++) {
+        var t3 = lesson.task3[k];
+        html += "<div class='exercise-item'>" +
+                  "<span class='label-hint'>Defective: " + t3.wrong + "</span>" +
+                  "<input type='text' class='t3-input' placeholder='Type correction here...' data-ans='" + t3.ans + "' autocorrect='off' autocapitalize='none' spellcheck='false'>" +
+                "</div>";
+      }
+      html += "</div>";
+
+      view.innerHTML = html;
+
+      var keyPanel = document.getElementById('key-panel');
+      var keyHtml = "<strong>Verified Master Record Logs:</strong><br><br>";
+      
+      keyHtml += "<strong>Task 1:</strong> ";
+      for(var a=0; a<lesson.task1.length; a++) { keyHtml += (a+1) + ".[" + lesson.task1[a].ans + "]  "; }
+      
+      keyHtml += "<br><br><strong>Task 2:</strong><br>";
+      for(var b=0; b<lesson.task2.length; b++) { keyHtml += (b+1) + ". " + lesson.task2[b].ans + "<br>"; }
+      
+      keyHtml += "<br><strong>Task 3:</strong><br>";
+      for(var c=0; c<lesson.task3.length; c++) { keyHtml += (c+1) + ". " + lesson.task3[c].ans + "<br>"; }
+      
+      keyPanel.innerHTML = keyHtml;
+
+      function cleanString(str) {
+        return str.replace(/[.,?!'"]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+      }
+
+      document.getElementById('btn-check-all').addEventListener('click', function() {
+        var textInputs = view.querySelectorAll('input[type="text"]');
+        var pointsScored = 0;
+
+        for (var idx = 0; idx < textInputs.length; idx++) {
+          var targetEl = textInputs[idx];
+          var rawUser = cleanString(targetEl.value);
+          var rawTarget = cleanString(targetEl.getAttribute('data-ans'));
+
+          if (rawUser === rawTarget && rawUser !== "") {
+            pointsScored++;
+            targetEl.className = targetEl.className.replace('state-wrong', '').trim();
+            if (targetEl.className.indexOf('state-correct') === -1) { targetEl.className += ' state-correct'; }
+          } else {
+            targetEl.className = targetEl.className.replace('state-correct', '').trim();
+            if (targetEl.className.indexOf('state-wrong') === -1) { targetEl.className += ' state-wrong'; }
+          }
+        }
+
+        var displayBadge = document.getElementById('score-text');
+        displayBadge.textContent = Math.round((pointsScored / textInputs.length) * 100) + "% Perfect Match Ratio";
+        displayBadge.style.display = "block";
+      });
+
+      document.getElementById('btn-toggle-key').addEventListener('click', function() {
+        var box = document.getElementById('pass-box');
+        box.style.display = (box.style.display === 'flex') ? 'none' : 'flex';
+      });
+
+      document.getElementById('btn-unlock').addEventListener('click', function() {
+        var passInput = document.getElementById('pass-field');
+        if (passInput.value === lesson.password) {
+          keyPanel.style.display = "block";
+          document.getElementById('pass-box').style.display = "none";
+        } else {
+          alert("Access Denied: Invalid Password.");
+          passInput.value = '';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
